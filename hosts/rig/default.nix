@@ -169,9 +169,36 @@
   };
   
   # Wildcard DNS: *.int.alm.gg → 127.0.0.1 (Traefik ingress)
+  # foxden.test: local FoxDen dev VM names (per-VM AAAA records below win
+  # over the catch-all). The FoxDen dev server runs as root and atomically
+  # rewrites the addn-hosts file; dnsmasq is HUP'd by the app after each
+  # render (FOXDEN_DNS_RELOAD_CMD defaults to `systemctl reload dnsmasq`).
   maxos.tools.dnsmasq = {
     enable = true;
     wildcardZone = "int.alm.gg";
+    extraWildcardZones = [ "foxden.test" ];
+    hostsFiles = [ "/var/lib/foxden/dnsmasq-foxden.test.hosts" ];
+  };
+
+  # addn-hosts lives outside /home because the dnsmasq unit sets
+  # ProtectHome=true; seed the file so dnsmasq starts before the first spawn.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/foxden 0755 root root -"
+    "f /var/lib/foxden/dnsmasq-foxden.test.hosts 0644 root root -"
+  ];
+
+  # Local agent entry point: http://foxden.test -> the FoxDen dev server on
+  # 127.0.0.1:8444. Ports 80/443 are free on rig. This is HTTP-only on
+  # purpose: .test is a reserved TLD, so no public CA can issue a trusted
+  # certificate. Bound to loopback; nothing is exposed off-box.
+  systemd.services.foxden-dev-proxy = {
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.socat}/bin/socat TCP-LISTEN:80,bind=127.0.0.1,fork,reuseaddr TCP:127.0.0.1:8444";
+      Restart = "always";
+      RestartSec = 2;
+    };
   };
   
   # Enable iSCSI storage support

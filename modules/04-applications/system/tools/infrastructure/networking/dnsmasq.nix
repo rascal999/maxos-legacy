@@ -17,6 +17,20 @@ in {
       description = "Wildcard DNS zone to resolve to localhost (e.g., 'int.alm.gg' → *.int.alm.gg → 127.0.0.1)";
     };
 
+    extraWildcardZones = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "foxden.test" ];
+      description = "Additional wildcard zones that resolve to localhost (hosts-file entries win over the catch-all).";
+    };
+
+    hostsFiles = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "/var/lib/foxden/dnsmasq-foxden.test.hosts" ];
+      description = "Extra hosts files passed to dnsmasq as addn-hosts (per-VM records; must be readable by the dnsmasq user and outside ProtectHome).";
+    };
+
     listenAddress = mkOption {
       type = types.str;
       default = "127.0.0.1";
@@ -38,8 +52,10 @@ in {
         listen-address = cfg.listenAddress;
         bind-interfaces = true;
 
-        # Wildcard: *.int.alm.gg → 127.0.0.1
-        address = "/${cfg.wildcardZone}/127.0.0.1";
+        # Wildcards: *.int.alm.gg (and any extra zones) → 127.0.0.1.
+        # Specific addn-hosts records are consulted first and win.
+        address = map (zone: "/${zone}/127.0.0.1")
+          (filter (zone: zone != "") ([ cfg.wildcardZone ] ++ cfg.extraWildcardZones));
 
         # Upstream DNS servers
         server = cfg.upstreamDNS;
@@ -53,6 +69,9 @@ in {
         # Log queries for debugging (optional)
         # log-queries = true;
         # log-facility = "/var/log/dnsmasq.log";
+      } // optionalAttrs (cfg.hostsFiles != [ ]) {
+        # Per-VM records (e.g. FoxDen dev): dnsmasq re-reads on SIGHUP.
+        addn-hosts = cfg.hostsFiles;
       };
     };
 
