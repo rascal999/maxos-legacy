@@ -29,6 +29,7 @@
     ./04-applications/home/multimedia/knowledge/appflowy.nix
     ./04-applications/home/infrastructure/networking/remmina.nix
     ./04-applications/home/desktop/window-managers/i3/base.nix
+    ./04-applications/home/desktop/window-managers/i3/xkb-game-layout.nix
     # Add more pure home-manager modules here:
     # ./04-applications/home/git.nix
     

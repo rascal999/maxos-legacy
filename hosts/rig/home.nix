@@ -32,6 +32,8 @@ in
     # Window manager
     i3.enable = true;
     i3.autostartBurp = false;
+    i3.wallpaper = ../../assets/wallpapers/feelings-wheel.webp;
+    xkb-game-layout.enable = true;
     
     # Development tools
     direnv.enable = true;
@@ -95,12 +97,12 @@ in
     # File associations and scripts
     file = {
       ".screenlayout/dual-monitor.sh" = {
+        source = ../../scripts/rig-monitors.sh;
         executable = true;
-        text = ''
-          #!/bin/sh
-          xrandr --output DP-4 --primary --mode 3440x1440 --rate 144 --pos 0x0
-	  xrandr --output DP-2 --mode 2560x1440 --rate 120 --right-of DP-4
-        '';
+      };
+      ".local/bin/i3-monitor-workspaces" = {
+        source = ../../scripts/i3-monitor-workspaces.sh;
+        executable = true;
       };
       ".config/mimeapps.list".text = ''
         [Default Applications]
@@ -178,6 +180,8 @@ in
   };
 
   # Systemd user service for Stacey Assistant
+  # Not auto-started: the venv currently lacks torch, and its shell hook used
+  # to reset the X keyboard layout on every restart.
   systemd.user.services.stacey-assistant = {
     Unit = {
       Description = "Stacey Assistant Service";
@@ -187,11 +191,7 @@ in
     Service = {
       # Execute the script using bash from Nix packages
       ExecStart = "${pkgs.bash}/bin/bash ${config.home.homeDirectory}/.local/bin/start-stacey-assistant";
-      Restart = "on-failure"; # Restart the service if it fails
-      RestartSec = "10s";      # Wait 10 seconds before restarting
-    };
-    Install = {
-      WantedBy = [ "graphical-session.target" ]; # Ensure it's started with the user session
+      Restart = "no";
     };
   };
 
@@ -273,25 +273,13 @@ in
     # Monitor setup in startup
     startup = [
       { command = "$HOME/.screenlayout/dual-monitor.sh"; notification = false; }
+      { command = "sh -c 'sleep 2 && $HOME/.local/bin/i3-monitor-workspaces'"; notification = false; }
+      # Apply the default redshift profile (3500K, full brightness) at login
+      { command = "sh -c 'sleep 1 && redshift-brightness set 1.0'"; notification = false; }
       { command = "i3-msg 'debuglog on; shmlog on; shmlog size 26214400'"; notification = false; }
       # Delay unmuting and setting default source by 5 seconds to ensure PipeWire is fully initialized first on login
       { command = "sh -c 'sleep 5 && ${pkgs.pulseaudio}/bin/pactl set-default-source alsa_input.usb-Jieli_Technology_USB_Composite_Device_433130393139312E-00.pro-input-0 && ${pkgs.pulseaudio}/bin/pactl set-source-mute alsa_input.usb-Jieli_Technology_USB_Composite_Device_433130393139312E-00.pro-input-0 0'"; notification = false; }
     ];
 
-    # Workspace monitor assignments
-    workspaceOutputAssign = [
-      # Right monitor - General workspace
-      { workspace = "0: workspace"; output = "DP-2"; }
-      # Right monitor - Code
-      { workspace = "2: code"; output = "DP-2"; }
-      # All other workspaces on ultrawide
-      { workspace = "1: web"; output = "DP-4"; }
-      { workspace = "3: pcode"; output = "DP-4"; }
-      { workspace = "4: term"; output = "DP-4"; }
-      { workspace = "5: burp"; output = "DP-4"; }
-      { workspace = "6: goose"; output = "DP-4"; }
-      { workspace = "8: logseq"; output = "DP-4"; }
-      { workspace = "9: pw"; output = "DP-4"; }
-    ];
   };
 }

@@ -20,6 +20,11 @@ in {
       default = true;
       description = "Whether to autostart Burp Suite on login";
     };
+    wallpaper = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      description = "Desktop background image path applied with feh on i3 start";
+    };
   };
 
   config = mkIf (cfg.enable && dependenciesValid) {
@@ -78,6 +83,7 @@ in {
     networkmanagerapplet
     pwgen
     xclip
+    feh
   ];
   # Copy i3status-rust configuration
   home.file.".config/i3status-rust/config-default.toml".source = ./config-default.toml;
@@ -156,6 +162,8 @@ in {
         { command = "sleep 16 && i3-msg 'workspace 1: web'"; notification = false; }
         # Clear urgent flags after all apps have launched
         { command = "sleep 18 && clear-urgent"; notification = false; }
+      ] ++ optionals (cfg.wallpaper != null) [
+        { command = "sleep 1 && ${pkgs.feh}/bin/feh --no-fehbg --bg-max --image-bg black ${cfg.wallpaper}"; always = true; notification = false; }
       ];
 
       # Basic keybindings

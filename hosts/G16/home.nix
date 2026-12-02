@@ -28,6 +28,8 @@
     # Window manager
     i3.enable = true;
     i3.autostartBurp = false;
+    i3.wallpaper = ../../assets/wallpapers/feelings-wheel.webp;
+    xkb-game-layout.enable = true;
     
     # Development tools
     direnv.enable = true;

@@ -155,6 +155,11 @@
   maxos.tools.stripe-cli.enable = true;
   maxos.tools.supabase-cli.enable = true;
   maxos.tools.karate.enable = true;
+  # keyd grabs the whole Logitech receiver (046d:*), mouse included, and has no
+  # mappings. That routed every pointer event through its virtual pointer and
+  # added latency to camera steering in games. PTT runs through evsieve instead.
+  maxos.tools.keyd.enable = lib.mkForce false;
+  maxos.tools.curseforge.enable = true;
   maxos.tools.k3s = lib.mkForce {
     enable = true;
     role = "server";
@@ -335,6 +340,8 @@
   networking.hosts = {
     "127.0.0.2" = [ "management-api.fisheye.local" "auth-service.fisheye.local" ];
     "10.129.4.188" = [ "gavel.htb" ];
+    "10.129.17.158" = [ "monitorsfour.htb" "cacti.monitorsfour.htb" ];
+    "8.8.8.8" = [ "test.com" ];
   };
 
   # adb relay (socat, user service adb-relay): port 5555 reachable only via
@@ -346,9 +353,14 @@
 
   # Allow 8443/tcp (e.g. HTTPS-alt services) on all interfaces
   networking.firewall.allowedTCPPorts = [ 8443 ];
-  
-  # Disable automatic /etc/hosts generation
-  environment.etc.hosts.enable = false;
+
+  # /etc/hosts is generated from networking.hosts above. Generation must stay
+  # enabled: disabling it dropped the localhost entries, which broke loopback
+  # (Battle.net Agent inside Proton could not reach its own HTTP endpoint).
+
+  # k3s: bound start time so a broken embedded etcd cannot stall activation
+  # or boot (default is an infinite timeout with endless retries).
+  systemd.services.k3s.serviceConfig.TimeoutStartSec = lib.mkForce "90s";
 
   # Udev rules for PTT script device access and USB power management
   services.udev.extraRules = ''

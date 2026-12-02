@@ -7,7 +7,7 @@ TEMP=3500
 BRIGHTNESS_FILE="/tmp/redshift_brightness"
 
 # Initialize brightness file if needed
-[ ! -f "$BRIGHTNESS_FILE" ] && echo "0.5" > "$BRIGHTNESS_FILE"
+[ ! -f "$BRIGHTNESS_FILE" ] && echo "1.0" > "$BRIGHTNESS_FILE"
 
 current=$(cat "$BRIGHTNESS_FILE")
 

@@ -19,9 +19,13 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    curseforge = {
+      url = "github:spitfire05/curseforge-appimage-nix/a8cb7591ea51c9a18c9e8896d66d566ef2cdb8b6";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, nur, sops-nix, disko, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, nur, sops-nix, disko, curseforge, ... }@inputs:
   let
     lib = nixpkgs.lib;
     system = "x86_64-linux";
@@ -31,7 +35,7 @@
     };
     
     # Import host configuration helpers
-    hostConfig = import ./lib/host-config.nix { inherit nixpkgs home-manager nur sops-nix disko self; };
+    hostConfig = import ./lib/host-config.nix { inherit nixpkgs home-manager nur sops-nix disko curseforge self; };
   in {
     nixosModules = {
       # Core modules

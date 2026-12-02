@@ -23,7 +23,7 @@ in {
           x = 5;
           y = 5;
         };
-        opacity = 0.95;
+        opacity = 1.0;
         decorations = "none";
         dynamic_title = true;
       };

@@ -8,10 +8,10 @@ focused_output=$(i3-msg -t get_workspaces | jq -r '.[] | select(.focused) | .out
 # (fullscreen_mode: 0 = none, 1 = output, 2 = global)
 fullscreen_mode=$(i3-msg -t get_tree | jq -r '.. | select(.focused? == true) | .fullscreen_mode // 0')
 
-# Dynamically detect primary output
-primary_output=$(i3-msg -t get_outputs | jq -r '.[] | select(.primary) | .name')
+# Dynamically detect primary output (prefer active XRandR primary, fall back to widest active output)
+primary_output=$(i3-msg -t get_outputs | jq -r '.[] | select(.active and .primary) | .name' | head -n1)
 if [ -z "$primary_output" ] || [ "$primary_output" = "null" ]; then
-    primary_output=$(i3-msg -t get_outputs | jq -r '.[] | select(.active) | .name' | head -n1)
+    primary_output=$(i3-msg -t get_outputs | jq -r '[.[] | select(.active)] | sort_by(.rect.width) | last | .name')
 fi
 
 # Dynamically detect the other active output
@@ -20,9 +20,10 @@ if [ -z "$other_output" ] || [ "$other_output" = "null" ]; then
     other_output="next"
 fi
 
-# Check if there is any window currently fullscreen on the primary output
-fullscreen_window_id=$(i3-msg -t get_tree | jq -r --arg prim "$primary_output" '
-  .. | select(.type? == "workspace" and .output? == $prim) | .. | select(.window? != null and .fullscreen_mode? > 0) | .id
+# Check if there is any window currently fullscreen on the primary output's visible workspace
+primary_ws=$(i3-msg -t get_workspaces | jq -r --arg prim "$primary_output" '.[] | select(.output == $prim and .visible) | .name' | head -n1)
+fullscreen_window_id=$(i3-msg -t get_tree | jq -r --arg ws "$primary_ws" '
+  .. | select(.type? == "workspace" and .name? == $ws) | .. | select(.window? != null and .fullscreen_mode? > 0) | .id
 ' | head -n1)
 
 if [ -n "$fullscreen_window_id" ] && [ "$fullscreen_window_id" != "null" ]; then

@@ -118,6 +118,9 @@
   maxos.tools = {
     # Enable Rust Token Killer
     rtk.enable = true;
+
+    # CurseForge app (WoW addon manager)
+    curseforge.enable = true;
     
     # Enable OpenCode CLI
     opencode.enable = true;
@@ -339,8 +342,9 @@
 
   # Networking - K3s disabled, no static IP needed
   
-  # Disable automatic /etc/hosts generation
-  environment.etc.hosts.enable = false;
+  # /etc/hosts stays generated (defaults include the localhost entries);
+  # generation was disabled here, which broke loopback resolution inside
+  # Proton prefixes (Battle.net Agent could not reach its own endpoint).
 
   # Swap configuration
   swapDevices = [{

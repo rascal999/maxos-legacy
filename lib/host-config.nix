@@ -1,4 +1,4 @@
-{ nixpkgs, home-manager, nur, sops-nix, disko, self }:
+{ nixpkgs, home-manager, nur, sops-nix, disko, curseforge, self }:
 
 let
   lib = nixpkgs.lib;
@@ -15,6 +15,7 @@ let
       };
       nixpkgs.overlays = [
         nur.overlays.default
+        curseforge.overlays.default
       ];
     }
     ../modules/system-layered.nix   # Import layered system-level MaxOS modules

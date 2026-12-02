@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -u
+
+PROCESS_NAME="${1:-Wow.exe}"
+HOME_LAYOUT="${2:-gb}"
+HOME_VARIANT="${3:-dvorakukp}"
+GAME_LAYOUT="${4:-us}"
+TICK="${5:-1}"
+
+export DISPLAY="${DISPLAY:-:0}"
+
+read_layout() {
+  setxkbmap -query 2>/dev/null | awk '
+    /^layout:/  { l = $2 }
+    /^variant:/ { v = $2 }
+    END { printf "%s\n%s\n", (l == "" ? "-" : l), (v == "" ? "" : v) }
+  '
+}
+
+apply() {
+  local want_layout want_variant cur_layout cur_variant
+  if pgrep -x "$PROCESS_NAME" >/dev/null 2>&1; then
+    want_layout="$GAME_LAYOUT"
+    want_variant=""
+  else
+    want_layout="$HOME_LAYOUT"
+    want_variant="$HOME_VARIANT"
+  fi
+
+  { read -r cur_layout; read -r cur_variant; } < <(read_layout)
+
+  if [ "$cur_layout" = "$want_layout" ] && [ "$cur_variant" = "$want_variant" ]; then
+    return
+  fi
+
+  if [ -n "$want_variant" ]; then
+    setxkbmap -layout "$want_layout" -variant "$want_variant"
+  else
+    setxkbmap -layout "$want_layout"
+  fi
+}
+
+while :; do
+  apply
+  sleep "$TICK"
+done

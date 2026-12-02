@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "curseforge": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794667318,
+        "narHash": "sha256-/pEjOU47SAtddM801+hOSzNP1sRvHsJKdPYnYTuOC3k=",
+        "owner": "spitfire05",
+        "repo": "curseforge-appimage-nix",
+        "rev": "a8cb7591ea51c9a18c9e8896d66d566ef2cdb8b6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "spitfire05",
+        "repo": "curseforge-appimage-nix",
+        "rev": "a8cb7591ea51c9a18c9e8896d66d566ef2cdb8b6",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -131,6 +152,7 @@
     },
     "root": {
       "inputs": {
+        "curseforge": "curseforge",
         "disko": "disko",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",

@@ -40,9 +40,9 @@ rm -rf /tmp/ptt.lock
 # before keydown, we use /tmp/ptt.state as a state variable and an atomic directory
 # /tmp/ptt.lock for pure-bash thread-safe locking (since flock isn't in coreutils).
 # This also guarantees nested key press/release order: [Super_L down, Tab down] ... [Tab up, Super_L up].
+# Passive read: do not grab the device. Grabbing routed every mouse event
+# through this userspace process and made camera steering stutter in games.
 evsieve \
-  --input "${MOUSE_DEVICE_PATH}" grab \
+  --input "${MOUSE_DEVICE_PATH}" \
   --hook "key:%275:1" "exec-shell=echo 1 > /tmp/ptt.state && (while ! mkdir /tmp/ptt.lock 2>/dev/null; do sleep 0.005; done && xdotool keydown Super_L keydown Tab && rmdir /tmp/ptt.lock)" \
   --hook "key:%275:0" "exec-shell=while [ ! -f /tmp/ptt.state ] || [ \"\$(cat /tmp/ptt.state 2>/dev/null)\" != \"1\" ]; do sleep 0.005; done && (while ! mkdir /tmp/ptt.lock 2>/dev/null; do sleep 0.005; done && xdotool keyup Tab keyup Super_L && rmdir /tmp/ptt.lock && echo 0 > /tmp/ptt.state)" \
-  --block "key:%275" \
-  --output
